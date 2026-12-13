@@ -51,7 +51,7 @@
             android:id="@+id/btnSave"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Save to Firebase"/>
+            android:text="Save to Firestore"/>
 
         <Button
             android:id="@+id/btnView"
@@ -61,5 +61,4 @@
             android:layout_marginTop="10dp"/>
 
     </LinearLayout>
-
 </ScrollView>

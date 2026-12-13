@@ -8,20 +8,24 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.google.firebase.database.DatabaseReference;
-import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.firestore.FirebaseFirestore;
+
+import java.util.HashMap;
+import java.util.Map;
 
 public class MainActivity extends AppCompatActivity {
 
     EditText etRollNo, etName, etDepartment;
     Button btnSave, btnView;
 
-    DatabaseReference databaseRef;
+    FirebaseFirestore db;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+
+        db = FirebaseFirestore.getInstance();
 
         etRollNo = findViewById(R.id.etRollNo);
         etName = findViewById(R.id.etName);
@@ -30,10 +34,6 @@ public class MainActivity extends AppCompatActivity {
         btnSave = findViewById(R.id.btnSave);
         btnView = findViewById(R.id.btnView);
 
-        databaseRef = FirebaseDatabase.getInstance(
-                "https://firbase-implementation-default-rtdb.asia-southeast1.firebasedatabase.app"
-        ).getReference("Students");
-
         btnSave.setOnClickListener(v -> {
 
             String rollNo = etRollNo.getText().toString().trim();
@@ -41,21 +41,34 @@ public class MainActivity extends AppCompatActivity {
             String department = etDepartment.getText().toString().trim();
 
             if (rollNo.isEmpty() || name.isEmpty() || department.isEmpty()) {
-                Toast.makeText(this, "Please fill all fields",
+                Toast.makeText(this,
+                        "Please fill all fields",
                         Toast.LENGTH_SHORT).show();
                 return;
             }
 
-            Student student = new Student(rollNo, name, department);
+            Map<String, Object> student = new HashMap<>();
 
-            databaseRef.child(rollNo).setValue(student)
+            student.put("rollNo", rollNo);
+            student.put("name", name);
+            student.put("department", department);
+
+            db.collection("Students")
+                    .document(rollNo)
+                    .set(student)
                     .addOnSuccessListener(unused -> {
-                        Toast.makeText(this, "Student Data Saved Successfully!",
+
+                        Toast.makeText(this,
+                                "Student Data Saved Successfully!",
                                 Toast.LENGTH_SHORT).show();
+
                     })
                     .addOnFailureListener(e -> {
-                        Toast.makeText(this, "Error: " + e.getMessage(),
+
+                        Toast.makeText(this,
+                                "Error: " + e.getMessage(),
                                 Toast.LENGTH_LONG).show();
+
                     });
         });
 
@@ -64,13 +77,16 @@ public class MainActivity extends AppCompatActivity {
             String rollNo = etRollNo.getText().toString().trim();
 
             if (rollNo.isEmpty()) {
-                Toast.makeText(this, "Enter Roll Number First",
+                Toast.makeText(this,
+                        "Enter Roll Number First",
                         Toast.LENGTH_SHORT).show();
                 return;
             }
 
-            Intent intent = new Intent(MainActivity.this,
-                    ReceivedDataActivity.class);
+            Intent intent = new Intent(
+                    MainActivity.this,
+                    ReceivedDataActivity.class
+            );
 
             intent.putExtra("rollNo", rollNo);
 
