@@ -1,21 +1,24 @@
 package com.example.firbaseimplementation;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
+import android.content.Intent;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.google.firebase.firestore.DocumentReference;
+import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 
 public class MainActivity extends AppCompatActivity {
 
-    EditText etRollNo, etName, etDepartment;
+    EditText etName, etSection;
     Button btnSave, btnView;
 
     FirebaseFirestore db;
@@ -27,70 +30,102 @@ public class MainActivity extends AppCompatActivity {
 
         db = FirebaseFirestore.getInstance();
 
-        etRollNo = findViewById(R.id.etRollNo);
         etName = findViewById(R.id.etName);
-        etDepartment = findViewById(R.id.etDepartment);
+        etSection = findViewById(R.id.etSection);
 
         btnSave = findViewById(R.id.btnSave);
         btnView = findViewById(R.id.btnView);
 
-        btnSave.setOnClickListener(v -> {
-
-            String rollNo = etRollNo.getText().toString().trim();
-            String name = etName.getText().toString().trim();
-            String department = etDepartment.getText().toString().trim();
-
-            if (rollNo.isEmpty() || name.isEmpty() || department.isEmpty()) {
-                Toast.makeText(this,
-                        "Please fill all fields",
-                        Toast.LENGTH_SHORT).show();
-                return;
-            }
-
-            Map<String, Object> student = new HashMap<>();
-
-            student.put("rollNo", rollNo);
-            student.put("name", name);
-            student.put("department", department);
-
-            db.collection("Students")
-                    .document(rollNo)
-                    .set(student)
-                    .addOnSuccessListener(unused -> {
-
-                        Toast.makeText(this,
-                                "Student Data Saved Successfully!",
-                                Toast.LENGTH_SHORT).show();
-
-                    })
-                    .addOnFailureListener(e -> {
-
-                        Toast.makeText(this,
-                                "Error: " + e.getMessage(),
-                                Toast.LENGTH_LONG).show();
-
-                    });
-        });
+        btnSave.setOnClickListener(v -> saveStudent());
 
         btnView.setOnClickListener(v -> {
-
-            String rollNo = etRollNo.getText().toString().trim();
-
-            if (rollNo.isEmpty()) {
-                Toast.makeText(this,
-                        "Enter Roll Number First",
-                        Toast.LENGTH_SHORT).show();
-                return;
-            }
-
             Intent intent = new Intent(
                     MainActivity.this,
                     ReceivedDataActivity.class
             );
-
-            intent.putExtra("rollNo", rollNo);
-
             startActivity(intent);
+        });
+
+
+    }
+
+    private void saveStudent() {
+
+        String name = etName.getText().toString().trim();
+        String section = etSection.getText().toString().trim();
+
+        // Validate input fields
+        if (name.isEmpty() || section.isEmpty()) {
+
+            Toast.makeText(this,
+                    "Please fill all fields",
+                    Toast.LENGTH_SHORT).show();
+
+            return;
+        }
+
+        btnSave.setEnabled(false);
+
+        DocumentReference counterRef = db.collection("counters")
+                .document("studentCounter");
+
+        db.runTransaction(transaction -> {
+
+            DocumentSnapshot snapshot = transaction.get(counterRef);
+
+            long currentCount = 0;
+
+            if (snapshot.exists() && snapshot.getLong("count") != null) {
+                currentCount = snapshot.getLong("count");
+            }
+
+            long nextCount = currentCount + 1;
+
+
+            String documentId = String.format(
+                    Locale.US,
+                    "Student-%02d",
+                    nextCount
+            );
+
+
+            Map<String, Object> student = new HashMap<>();
+            student.put("name", name);
+            student.put("section", section);
+
+
+            DocumentReference studentRef = db.collection("students")
+                    .document(documentId);
+
+            transaction.set(studentRef, student);
+
+
+            Map<String, Object> counter = new HashMap<>();
+            counter.put("count", nextCount);
+
+            transaction.set(counterRef, counter);
+
+            return documentId;
+
+        }).addOnSuccessListener(documentId -> {
+
+            Toast.makeText(this,
+                    "Student Saved Successfully! ID: " + documentId,
+                    Toast.LENGTH_LONG).show();
+
+
+            etName.setText("");
+            etSection.setText("");
+
+            btnSave.setEnabled(true);
+
+        }).addOnFailureListener(e -> {
+
+            Toast.makeText(this,
+                    "Error: " + e.getMessage(),
+                    Toast.LENGTH_LONG).show();
+
+            btnSave.setEnabled(true);
         });
     }
 }

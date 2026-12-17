@@ -21,15 +21,6 @@
             android:layout_marginBottom="25dp"/>
 
         <EditText
-            android:id="@+id/etRollNo"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Enter Roll Number"
-            android:inputType="text"
-            android:padding="15dp"
-            android:layout_marginBottom="12dp"/>
-
-        <EditText
             android:id="@+id/etName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -39,11 +30,11 @@
             android:layout_marginBottom="12dp"/>
 
         <EditText
-            android:id="@+id/etDepartment"
+            android:id="@+id/etSection"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Enter Department"
-            android:inputType="textCapWords"
+            android:hint="Enter Section"
+            android:inputType="textCapCharacters"
             android:padding="15dp"
             android:layout_marginBottom="20dp"/>
 
@@ -51,13 +42,13 @@
             android:id="@+id/btnSave"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Save to Firestore"/>
+            android:text="Save Student"/>
 
         <Button
             android:id="@+id/btnView"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="View Data"
+            android:text="View Students"
             android:layout_marginTop="10dp"/>
 
     </LinearLayout>

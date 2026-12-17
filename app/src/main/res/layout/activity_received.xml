@@ -3,48 +3,44 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:gravity="center"
-    android:padding="24dp"
+    android:padding="20dp"
     android:background="#F5F7FB">
 
     <TextView
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Student Details"
+        android:text="All Students"
         android:textSize="26sp"
         android:textStyle="bold"
         android:textColor="#1B263B"
-        android:layout_marginBottom="30dp"/>
+        android:gravity="center"
+        android:layout_marginBottom="20dp"/>
 
     <TextView
-        android:id="@+id/tvRollNo"
+        android:id="@+id/tvEmpty"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Roll Number:"
+        android:text="No students found"
         android:textSize="18sp"
-        android:padding="12dp"/>
+        android:textColor="#666666"
+        android:gravity="center"
+        android:visibility="gone"/>
 
-    <TextView
-        android:id="@+id/tvName"
+    <ListView
+        android:id="@+id/listStudents"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Student Name:"
-        android:textSize="18sp"
-        android:padding="12dp"/>
-
-    <TextView
-        android:id="@+id/tvDepartment"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Department:"
-        android:textSize="18sp"
-        android:padding="12dp"/>
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:divider="#D9DEE8"
+        android:dividerHeight="1dp"
+        android:padding="5dp"
+        android:clipToPadding="false"/>
 
     <Button
         android:id="@+id/btnBack"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Back"
-        android:layout_marginTop="25dp"/>
+        android:layout_marginTop="15dp"/>
 
 </LinearLayout>

@@ -1,21 +1,28 @@
 package com.example.firbaseimplementation;
 
 import android.os.Bundle;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.DocumentSnapshot;
+
+import java.util.ArrayList;
 
 public class ReceivedDataActivity extends AppCompatActivity {
 
-    TextView tvRollNo, tvName, tvDepartment;
+    ListView listStudents;
+    TextView tvEmpty;
     Button btnBack;
 
     FirebaseFirestore db;
+
+    ArrayList<String> studentList;
+    ArrayAdapter<String> adapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -24,43 +31,67 @@ public class ReceivedDataActivity extends AppCompatActivity {
 
         db = FirebaseFirestore.getInstance();
 
-        tvRollNo = findViewById(R.id.tvRollNo);
-        tvName = findViewById(R.id.tvName);
-        tvDepartment = findViewById(R.id.tvDepartment);
-
+        listStudents = findViewById(R.id.listStudents);
+        tvEmpty = findViewById(R.id.tvEmpty);
         btnBack = findViewById(R.id.btnBack);
 
-        String rollNo = getIntent().getStringExtra("rollNo");
+        studentList = new ArrayList<>();
 
-        db.collection("Students")
-                .document(rollNo)
+        adapter = new ArrayAdapter<>(
+                this,
+                android.R.layout.simple_list_item_1,
+                studentList
+        );
+
+        listStudents.setAdapter(adapter);
+
+        loadStudents();
+
+        btnBack.setOnClickListener(v -> finish());
+    }
+
+    private void loadStudents() {
+
+        db.collection("students")
                 .get()
-                .addOnSuccessListener(documentSnapshot -> {
+                .addOnSuccessListener(querySnapshot -> {
 
-                    if (documentSnapshot.exists()) {
+                    studentList.clear();
 
-                        String name = documentSnapshot.getString("name");
-                        String department = documentSnapshot.getString("department");
+                    if (querySnapshot.isEmpty()) {
 
-                        tvRollNo.setText("Roll Number: " + rollNo);
-                        tvName.setText("Student Name: " + name);
-                        tvDepartment.setText("Department: " + department);
+                        tvEmpty.setVisibility(TextView.VISIBLE);
+                        listStudents.setVisibility(ListView.GONE);
 
                     } else {
 
-                        Toast.makeText(this,
-                                "Student data not found",
-                                Toast.LENGTH_SHORT).show();
+                        tvEmpty.setVisibility(TextView.GONE);
+                        listStudents.setVisibility(ListView.VISIBLE);
+
+                        for (var document : querySnapshot.getDocuments()) {
+
+                            String studentId = document.getId();
+                            String name = document.getString("name");
+                            String section = document.getString("section");
+
+                            String studentDetails =
+                                    "Student ID: " + studentId +
+                                            "\nStudent Name: " + name +
+                                            "\nSection: " + section;
+
+                            studentList.add(studentDetails);
+                        }
+
+                        adapter.notifyDataSetChanged();
                     }
+
                 })
                 .addOnFailureListener(e -> {
 
                     Toast.makeText(this,
-                            "Error: " + e.getMessage(),
+                            "Error loading students: " + e.getMessage(),
                             Toast.LENGTH_LONG).show();
 
                 });
-
-        btnBack.setOnClickListener(v -> finish());
     }
 }
